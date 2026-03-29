@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Startup Ecosystem</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background-color: #05070D;
+  font-family: 'Open Sans', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── NAVBAR ── */
+.navbar {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+}
+.navbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 50px;
+  padding: 8px 12px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.nav-link {
+  display: inline-block;
+  font-family: 'Open Sans', sans-serif;
+  font-size: clamp(13px, 1.1vw, 18px);
+  font-weight: 400;
+  color: #FFFFFF;
+  text-decoration: none;
+  padding: 10px 28px;
+  border-radius: 40px;
+  transition: background 0.2s ease;
+  background: transparent;
+  cursor: pointer;
+}
+.nav-link:hover { background: rgba(255,255,255,0.08); }
+.nav-link-active {
+  position: relative;
+  display: inline-block;
+  font-family: 'Open Sans', sans-serif;
+  font-size: clamp(13px, 1.1vw, 18px);
+  font-weight: 600;
+  color: #FFFFFF;
+  text-decoration: none;
+  padding: 10px 28px;
+  border-radius: 40px;
+  cursor: pointer;
+  background: transparent;
+  z-index: 0;
+}
+.nav-link-active::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 40px;
+  padding: 2px;
+  background: linear-gradient(135deg, #a855f7, #ec4899, #f97316, #eab308);
+  
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: -1;
+}
+.nav-link-active:hover { background: rgba(255,255,255,0.06); }
+
+/* ── SLIDE ── */
+.slide {
+  position: relative;
+  width: 100%;
+  max-width: 1920px;
+  aspect-ratio: 16 / 9;
+  background-color: #05070D;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* Animations */
+@keyframes float-card {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+@keyframes float-card-delayed {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(8px); }
+}
+@keyframes pulse-glow-gold {
+  0%,100% { box-shadow: 0 0 20px rgba(255,215,0,0.2); border-color: rgba(255,215,0,0.4); }
+  50%      { box-shadow: 0 0 40px rgba(255,215,0,0.5); border-color: rgba(255,215,0,0.8); }
+}
+
+/* BG blobs */
+.blob-tr {
+  position: absolute; right: -8%; top: -15%;
+  width: 40%; aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(11,60,93,0.32) 0%, transparent 70%);
+  z-index: 1;
+}
+.blob-bl {
+  position: absolute; left: -8%; bottom: -15%;
+  width: 35%; aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(0,34,68,0.32) 0%, transparent 70%);
+  z-index: 1;
+}
+
+/* Header */
+.header {
+  position: absolute;
+  left: 5%; top: 5.5%;
+  width: 90%;
+  z-index: 10;
+}
+.header-label {
+  font-size: clamp(9px, 1.05vw, 20px);
+  color: #00F0FF;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.header h1 {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: clamp(18px, 3.35vw, 64px);
+  color: #FFFFFF;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-top: 0.5%;
+}
+.header h1 span {
+  color: transparent;
+  -webkit-text-stroke: 1px #FFD700;
+}
+
+/* Flow area */
+.flow-area {
+  position: absolute;
+  left: 5%; right: 5%;
+  top: 24%; bottom: 18%;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0;
+}
+
+/* Connector SVG overlay */
+.connector-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Stage card base */
+.stage {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-radius: clamp(12px, 1.6vw, 24px);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  gap: 4%;
+}
+
+/* Stage sizes */
+.stage-sm {
+  flex: 0 0 18%;
+  aspect-ratio: 1;
+  background: rgba(11,60,93,0.25);
+  border: 1px solid rgba(0,240,255,0.2);
+}
+.stage-md {
+  flex: 0 0 20%;
+  aspect-ratio: 1;
+  background: rgba(11,60,93,0.25);
+  border: 1px solid rgba(0,240,255,0.4);
+}
+.stage-lg {
+  flex: 0 0 22%;
+  aspect-ratio: 0.88;
+  background: linear-gradient(135deg, rgba(11,60,93,0.4), rgba(255,215,0,0.05));
+  border: 2px solid rgba(255,215,0,0.4);
+  animation: pulse-glow-gold 4s infinite;
+}
+.stage-sm:nth-child(2) { animation: float-card-delayed 7s ease-in-out infinite; }
+.stage-sm:first-child,
+.stage-sm:last-child    { animation: float-card 6s ease-in-out infinite; }
+
+/* Chevron arrows */
+.chevron {
+  font-size: clamp(12px, 1.6vw, 30px);
+  opacity: 0.4;
+  flex-shrink: 0;
+}
+.chevron.gold { color: #FFD700; opacity: 0.6; }
+.chevron.cyan { color: #00F0FF; }
+
+/* Stage icon */
+.stage i {
+  font-size: clamp(18px, 3.6vw, 70px);
+  line-height: 1;
+}
+.stage-sm i, .stage-md i { color: #00F0FF; }
+.stage-lg i { color: #FFD700; }
+.stage-sm:last-child i { color: #FFFFFF; }
+
+/* Stage big number */
+.stage-num {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: clamp(24px, 5vw, 96px);
+  color: #FFD700;
+  line-height: 1;
+}
+
+/* Stage title */
+.stage-title {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: clamp(10px, 1.25vw, 24px);
+  color: #FFFFFF;
+}
+.stage-sub {
+  font-size: clamp(8px, 0.83vw, 16px);
+  color: #8F9BB3;
+}
+.stage-sub.cyan { color: #00F0FF; }
+
+/* Support bar */
+.support-bar {
+  position: absolute;
+  left: 5%; right: 5%;
+  bottom: 4%;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6%;
+}
+
+.support-divider {
+  position: absolute;
+  left: 5%; right: 5%;
+  bottom: 14%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,240,255,0.3), transparent);
+  z-index: 9;
+}
+
+.support-item {
+  display: flex;
+  align-items: center;
+  gap: 8%;
+}
+.support-item i {
+  font-size: clamp(12px, 1.6vw, 30px);
+  color: #8F9BB3;
+}
+.support-item p {
+  font-size: clamp(8px, 0.83vw, 16px);
+  color: #E0E6ED;
+}
+
+/* Page number */
+.page-num {
+  position: absolute;
+  right: 3%; bottom: 2%;
+  font-size: clamp(8px, 0.85vw, 16px);
+  color: #4A5568;
+  z-index: 10;
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR: Home + Page6(active) + Page7 -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="pages7.html" class="nav-link-active">Page 6</a>
+    <a href="pages8.html" class="nav-link">Page 7</a>
+  </div>
+</nav>
+
+<!-- SLIDE -->
+<div class="slide">
+
+  <div class="blob-tr"></div>
+  <div class="blob-bl"></div>
+
+  <!-- Header -->
+  <div class="header">
+    <p class="header-label">G'oyadan mahsulotga qadar</p>
+    <h1>СТАРТАП <span>ЭКОТИЗИМИ</span></h1>
+  </div>
+
+  <!-- Flow stages -->
+  <div class="flow-area">
+
+    <!-- Stage 1: Ideas -->
+    <div class="stage stage-sm">
+      <i class="fa-regular fa-lightbulb"></i>
+      <p class="stage-title">ИДЕЯЛАР</p>
+      <p class="stage-sub">100+ Лойиҳалар</p>
+    </div>
+
+    <i class="fa-solid fa-chevron-right chevron cyan"></i>
+
+    <!-- Stage 2: Selection -->
+    <div class="stage stage-md">
+      <i class="fa-solid fa-filter"></i>
+      <p class="stage-title">САРАЛАШ</p>
+      <p class="stage-sub">Эксперт баҳолаш</p>
+    </div>
+
+    <i class="fa-solid fa-chevron-right chevron cyan"></i>
+
+    <!-- Stage 3: 20 Startups (highlighted) -->
+    <div class="stage stage-lg">
+      <i class="fa-solid fa-rocket"></i>
+      <p class="stage-num">20</p>
+      <p class="stage-title">ЭНГ ЯХШИ<br/>СТАРТАПЛАР</p>
+    </div>
+
+    <i class="fa-solid fa-chevron-right chevron gold"></i>
+
+    <!-- Stage 4: Venture Studio -->
+    <div class="stage stage-sm" style="border-color:rgba(255,255,255,0.4);">
+      <i class="fa-solid fa-gem" style="color:#FFFFFF !important;"></i>
+      <p class="stage-title">ВЕНЧУР<br/>СТУДИЯ</p>
+      <p class="stage-sub cyan">Realization</p>
+    </div>
+
+  </div>
+
+  <!-- Support divider line -->
+  <div class="support-divider"></div>
+
+  <!-- Support bar -->
+  <div class="support-bar">
+    <div class="support-item">
+      <i class="fa-solid fa-handshake"></i>
+      <p>Менторлик дастурлари</p>
+    </div>
+    <div class="support-item">
+      <i class="fa-solid fa-flask"></i>
+      <p>Пилот лойиҳалар</p>
+    </div>
+    <div class="support-item">
+      <i class="fa-solid fa-sack-dollar"></i>
+      <p>Молиялаштириш</p>
+    </div>
+  </div>
+
+  <p class="page-num">07 / 12</p>
+
+</div>
+
+</body>
+</html>

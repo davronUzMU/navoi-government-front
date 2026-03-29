@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Strategic Goals</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+* { box-sizing: border-box; margin: 0 16 px; padding: 0; }
+
+body {
+  background-color: #05070D;
+  font-family: 'Open Sans', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── NAVBAR ── */
+.navbar {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: auto;
+  z-index: 1000;
+}
+
+.navbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 50px;
+  padding: 8px 12px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.nav-link {
+  display: inline-block;
+  font-family: 'Open Sans', sans-serif;
+  font-size: clamp(13px, 1.1vw, 18px);
+  font-weight: 400;
+  color: #FFFFFF;
+  text-decoration: none;
+  padding: 10px 28px;
+  border-radius: 40px;
+  transition: background 0.2s ease;
+  background: transparent;
+  cursor: pointer;
+}
+
+.nav-link:hover {
+  background: rgba(255,255,255,0.08);
+}
+
+.nav-link-active {
+  position: relative;
+  display: inline-block;
+  font-family: 'Open Sans', sans-serif;
+  font-size: clamp(13px, 1.1vw, 18px);
+  font-weight: 600;
+  color: #FFFFFF;
+  text-decoration: none;
+  padding: 10px 28px;
+  border-radius: 40px;
+  cursor: pointer;
+  background: transparent;
+  z-index: 0;
+}
+
+.nav-link-active::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 40px;
+  padding: 2px;
+  background: linear-gradient(135deg, #a855f7, #ec4899, #f97316, #eab308);
+  /* -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0); */
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: -1;
+}
+
+.nav-link-active:hover {
+  background: rgba(255,255,255,0.06);
+}
+
+/* ── SLIDE ── */
+.slide {
+  position: relative;
+  width: 100%;
+  max-width: 1920px;
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(135deg, #05070D 0%, #081a2b 100%);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* Animations */
+@keyframes pulse-border {
+  0%   { border-color: rgba(0,240,255,0.3); box-shadow: 0 0 10px rgba(0,240,255,0.1); }
+  50%  { border-color: rgba(0,240,255,0.8); box-shadow: 0 0 25px rgba(0,240,255,0.3); }
+  100% { border-color: rgba(0,240,255,0.3); box-shadow: 0 0 10px rgba(0,240,255,0.1); }
+}
+
+@keyframes float-icon {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-8px); }
+}
+
+/* Grid background */
+.grid-overlay {
+  position: absolute; inset: 0; z-index: 1; opacity: 0.12;
+}
+
+/* Glowing orbs */
+.orb-blue {
+  position: absolute; left: -5%; top: 18%;
+  width: 30%; aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(0,240,255,0.12) 0%, transparent 70%);
+  z-index: 1;
+}
+
+.orb-gold {
+  position: absolute; right: -3%; top: -10%;
+  width: 25%; aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(255,215,0,0.09) 0%, transparent 70%);
+  z-index: 1;
+}
+
+/* Header */
+.header {
+  position: absolute;
+  left: 0; top: 7%;
+  width: 100%;
+  z-index: 10;
+  text-align: center;
+  padding: 0 5%;
+}
+
+.header h1 {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: clamp(20px, 3.75vw, 72px);
+  color: #FFFFFF;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  
+}
+
+.header h1 span {
+  color: #00F0FF;
+}
+
+.header p {
+  margin-top: 1.4%;
+  font-size: clamp(9px, 1.25vw, 24px);
+  color: #8F9BB3;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+/* Cards row */
+.cards {
+  position: absolute;
+  left: 0; right: 0;
+  top: 30%;
+  bottom: 8%;
+  z-index: 10;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 2.6%;
+  padding: 0 7.8%;
+}
+
+.card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 4% 5% 4%;
+  background: rgba(11,60,93,0.25);
+  border: 2px solid rgba(0,240,255,0.3);
+  border-radius: 24px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  animation: pulse-border 4s infinite;
+  text-align: center;
+  min-width: 0;
+}
+
+.card:nth-child(2) { animation-delay: 1.5s; }
+.card:nth-child(3) { animation-delay: 3s; }
+
+.card-icon {
+  font-size: clamp(28px, 5vw, 96px);
+  color: #00F0FF;
+  margin-bottom: 6%;
+  animation: float-icon 5s ease-in-out infinite;
+  line-height: 1;
+}
+
+.card:nth-child(2) .card-icon { animation-delay: 1s; }
+.card:nth-child(3) .card-icon { animation-delay: 2s; }
+
+.card h2 {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: clamp(13px, 1.9vw, 36px);
+  color: #FFFFFF;
+  margin-bottom: 4%;
+}
+
+.card-divider {
+  width: 15%;
+  height: 3px;
+  background: #FFD700;
+  border-radius: 2px;
+  box-shadow: 0 0 8px #FFD700;
+  margin: 0 auto 5%;
+}
+
+.card p {
+  font-size: clamp(10px, 1.25vw, 24px);
+  line-height: 1.6;
+  color: #E0E6ED;
+  font-weight: 300;
+}
+
+.card p strong {
+  color: #00F0FF;
+  font-weight: 600;
+}
+
+/* Footer bar */
+.footer-bar {
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 100%; height: 5%;
+  background: linear-gradient(to bottom, transparent, rgba(0,240,255,0.06));
+  z-index: 5;
+}
+
+.page-num {
+  position: absolute;
+  right: 3%; bottom: 2%;
+  font-size: clamp(8px, 0.85vw, 16px);
+  color: #4A5568;
+  z-index: 10;
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="pagesTwo.html" class="nav-link-active">Page 1</a>
+    <a href="pages3.html" class="nav-link">Page 2</a>
+  </div>
+</nav>
+
+<!-- SLIDE -->
+<div class="slide">
+
+  <!-- Grid -->
+  <svg class="grid-overlay" viewBox="0 0 1920 1080"
+       preserveAspectRatio="xMidYMid slice"
+       fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+        <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#00F0FF" stroke-width="1"/>
+      </pattern>
+    </defs>
+    <rect width="1920" height="1080" fill="url(#grid)"/>
+  </svg>
+
+  <!-- Orbs -->
+  <div class="orb-blue"></div>
+  <div class="orb-gold"></div>
+
+  <!-- Header -->
+  <div class="header">
+    <h1>СТРАТЕГИК <span>МАҚСАДЛАР</span></h1>
+    <p>2026 ЙИЛГАЧА РИВОЖЛАНИШ ЙЎНАЛИШЛАРИ</p>
+  </div>
+
+  <!-- Cards -->
+  <div class="cards">
+
+    <!-- Card 1: Education -->
+    <div class="card">
+      <i class="fa-solid fa-graduation-cap card-icon"></i>
+      <h2>AI ТАЪЛИМ</h2>
+      <div class="card-divider"></div>
+      <p>
+        <strong>80,000+</strong> ёшларни замонавий касбларга ўқитиш ва сунъий интеллект бўйича кўникмаларни шакллантириш.
+      </p>
+    </div>
+
+    <!-- Card 2: IT Ecosystem -->
+    <div class="card">
+      <i class="fa-solid fa-microchip card-icon"></i>
+      <h2>IT ЭКОТИЗИМ</h2>
+      <div class="card-divider"></div>
+      <p>
+        IT Park резидентилари сонини <strong>60+</strong> тага етказиш ва рақамли хизматлар экспортини кенгайтириш.
+      </p>
+    </div>
+
+    <!-- Card 3: Startups -->
+    <div class="card">
+      <i class="fa-solid fa-rocket card-icon"></i>
+      <h2>СТАРТАПЛАР</h2>
+      <div class="card-divider"></div>
+      <p>
+        <strong>20+</strong> инновацион лойиҳаларни қўллаб-қувватлаш ва венчур студия фаолиятини йўлга қўйиш.
+      </p>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="footer-bar"></div>
+  <p class="page-num">01 / 12</p>
+
+</div>
+
+</body>
+</html>

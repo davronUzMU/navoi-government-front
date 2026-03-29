@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI in Mahallas</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background-color: #05070D;
+  font-family: 'Open Sans', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── NAVBAR ── */
+.navbar {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+}
+.navbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 50px;
+  padding: 8px 12px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.nav-link {
+  display: inline-block;
+  font-family: 'Open Sans', sans-serif;
+  font-size: clamp(13px, 1.1vw, 18px);
+  font-weight: 400;
+  color: #FFFFFF;
+  text-decoration: none;
+  padding: 10px 28px;
+  border-radius: 40px;
+  transition: background 0.2s ease;
+  background: transparent;
+  cursor: pointer;
+}
+.nav-link:hover { background: rgba(255,255,255,0.08); }
+.nav-link-active {
+  position: relative;
+  display: inline-block;
+  font-family: 'Open Sans', sans-serif;
+  font-size: clamp(13px, 1.1vw, 18px);
+  font-weight: 600;
+  color: #FFFFFF;
+  text-decoration: none;
+  padding: 10px 28px;
+  border-radius: 40px;
+  cursor: pointer;
+  background: transparent;
+  z-index: 0;
+}
+.nav-link-active::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 40px;
+  padding: 2px;
+  background: linear-gradient(135deg, #a855f7, #ec4899, #f97316, #eab308);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: -1;
+}
+.nav-link-active:hover { background: rgba(255,255,255,0.06); }
+
+/* ── SLIDE ── */
+.slide {
+  position: relative;
+  width: 100%;
+  max-width: 1920px;
+  aspect-ratio: 16 / 9;
+  background-color: #05070D;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+@keyframes pulse-node {
+  0%   { box-shadow: 0 0 0 0 rgba(0,240,255,0.4); }
+  70%  { box-shadow: 0 0 0 8px rgba(0,240,255,0); }
+  100% { box-shadow: 0 0 0 0 rgba(0,240,255,0); }
+}
+@keyframes pulse-center {
+  0%,100% { filter: drop-shadow(0 0 6px rgba(255,215,0,0.5)); }
+  50%      { filter: drop-shadow(0 0 18px rgba(255,215,0,0.8)); }
+}
+
+.glow-center {
+  position: absolute;
+  left: 30%; top: 15%;
+  width: 40%; aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(0,240,255,0.1) 0%, transparent 70%);
+  z-index: 1;
+}
+.map-overlay { position: absolute; inset: 0; z-index: 1; opacity: 0.18; }
+
+/* Header */
+.header {
+  position: absolute;
+  left: 5%; top: 5.5%;
+  width: 90%;
+  z-index: 10;
+}
+.header-label {
+  font-size: clamp(9px, 1.05vw, 20px);
+  color: #00F0FF;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.header h1 {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: clamp(18px, 3.35vw, 64px);
+  color: #FFFFFF;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-top: 0.5%;
+}
+.header h1 span { color: transparent; -webkit-text-stroke: 1px #FFD700; }
+
+/* Network SVG */
+.net-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; }
+
+/* Central hub */
+.hub {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(70px, 9.4vw, 180px);
+  height: clamp(70px, 9.4vw, 180px);
+  background: radial-gradient(circle, rgba(11,60,93,0.8) 0%, rgba(5,7,13,0.9) 100%);
+  border: 2px solid #FFD700;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 8;
+  animation: pulse-center 3s infinite;
+  text-align: center;
+  gap: 4%;
+}
+.hub i { font-size: clamp(18px, 2.6vw, 50px); color: #FFFFFF; }
+.hub-label {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: clamp(7px, 0.8vw, 15px);
+  color: #FFD700;
+}
+
+/* Mahalla nodes */
+.mnode {
+  position: absolute;
+  width: clamp(36px, 4.7vw, 90px);
+  height: clamp(36px, 4.7vw, 90px);
+  background: rgba(5,7,13,0.8);
+  border: 1px solid rgba(0,240,255,0.5);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 6;
+  animation: pulse-node 4s infinite;
+  transform: translate(-50%, -50%);
+}
+.mnode i { font-size: clamp(10px, 1.3vw, 24px); color: #00F0FF; }
+
+.mnode-label {
+  position: absolute;
+  font-size: clamp(6px, 0.65vw, 13px);
+  color: #FFFFFF;
+  font-weight: 600;
+  white-space: nowrap;
+  z-index: 7;
+}
+
+/* Stat badge */
+.stat-badge {
+  position: absolute;
+  left: 3%; top: 38%;
+  width: clamp(70px, 9.4vw, 175px);
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  padding: 4% 6%;
+  z-index: 10;
+  text-align: center;
+}
+.stat-badge .num {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: clamp(14px, 1.9vw, 36px);
+  color: #FFFFFF;
+}
+.stat-badge .lbl { font-size: clamp(6px, 0.65vw, 13px); color: #8F9BB3; }
+
+/* Outcome cards */
+.outcome {
+  position: absolute;
+  width: clamp(110px, 15.6vw, 300px);
+  background: rgba(11,60,93,0.4);
+  border: 1px solid rgba(0,240,255,0.3);
+  backdrop-filter: blur(10px);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6%;
+  padding: 2.5% 3%;
+  z-index: 9;
+}
+.outcome.left  { border-left:  3px solid #FFD700; left: 1%;  bottom: 8%; }
+.outcome.right { border-right: 3px solid #00F0FF; right: 1%; bottom: 8%; flex-direction: row-reverse; }
+.outcome.top-r { border-right: 3px solid #00F0FF; right: 1%; top: 22%;   flex-direction: row-reverse; }
+
+.outcome i { font-size: clamp(12px, 1.7vw, 32px); flex-shrink: 0; }
+.outcome.left i { color: #FFD700; }
+.outcome.right i, .outcome.top-r i { color: #00F0FF; }
+
+.outcome-title {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: clamp(7px, 0.8vw, 16px);
+  color: #FFFFFF;
+}
+.outcome-sub {
+  font-size: clamp(6px, 0.65vw, 13px);
+  color: #8F9BB3;
+  margin-top: 2%;
+}
+.outcome.right .outcome-title,
+.outcome.right .outcome-sub,
+.outcome.top-r .outcome-title,
+.outcome.top-r .outcome-sub { text-align: right; }
+
+.page-num {
+  position: absolute;
+  right: 3%; bottom: 2%;
+  font-size: clamp(8px, 0.85vw, 16px);
+  color: #4A5568;
+  z-index: 10;
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR: Home + Page6(active) + Page7 -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="pages8.html" class="nav-link-active">Page 7</a>
+    <a href="pages9.html" class="nav-link">Page 8</a>
+  </div>
+</nav>
+
+<div class="slide">
+
+  <div class="glow-center"></div>
+
+  <svg class="map-overlay" viewBox="0 0 1920 1080"
+       preserveAspectRatio="xMidYMid slice" fill="none"
+       xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 200 Q400 250 600 100 T1200 50 T1920 200" stroke="#0B3C5D" stroke-width="2"/>
+    <path d="M0 500 Q500 450 960 540 T1500 600 T1920 500" stroke="#0B3C5D" stroke-width="3"/>
+    <path d="M0 900 Q400 800 800 950 T1400 900 T1920 1000" stroke="#0B3C5D" stroke-width="2"/>
+    <path d="M400 0 Q350 400 450 600 T400 1080" stroke="#0B3C5D" stroke-width="2"/>
+    <path d="M1500 0 Q1550 300 1450 600 T1500 1080" stroke="#0B3C5D" stroke-width="2"/>
+    <defs>
+      <pattern id="sgrid" width="40" height="40" patternUnits="userSpaceOnUse">
+        <path d="M40 0L0 0 0 40" fill="none" stroke="#0B3C5D" stroke-width="0.5" opacity="0.5"/>
+      </pattern>
+    </defs>
+    <rect width="1920" height="1080" fill="url(#sgrid)"/>
+  </svg>
+
+  <svg class="net-svg" viewBox="0 0 1920 1080"
+       preserveAspectRatio="xMidYMid meet" fill="none"
+       xmlns="http://www.w3.org/2000/svg">
+    <line x1="960" y1="540" x2="960"  y2="280" stroke="#00F0FF" stroke-dasharray="10 5" stroke-opacity="0.4" stroke-width="2">
+      <animate attributeName="stroke-dashoffset" from="30" to="0" dur="1s" repeatCount="indefinite"/>
+    </line>
+    <line x1="960" y1="540" x2="1180" y2="410" stroke="#00F0FF" stroke-dasharray="10 5" stroke-opacity="0.4" stroke-width="2">
+      <animate attributeName="stroke-dashoffset" from="30" to="0" dur="1.2s" repeatCount="indefinite"/>
+    </line>
+    <line x1="960" y1="540" x2="1180" y2="670" stroke="#00F0FF" stroke-dasharray="10 5" stroke-opacity="0.4" stroke-width="2">
+      <animate attributeName="stroke-dashoffset" from="30" to="0" dur="1.4s" repeatCount="indefinite"/>
+    </line>
+    <line x1="960" y1="540" x2="960"  y2="800" stroke="#00F0FF" stroke-dasharray="10 5" stroke-opacity="0.4" stroke-width="2">
+      <animate attributeName="stroke-dashoffset" from="30" to="0" dur="1.6s" repeatCount="indefinite"/>
+    </line>
+    <line x1="960" y1="540" x2="740"  y2="670" stroke="#00F0FF" stroke-dasharray="10 5" stroke-opacity="0.4" stroke-width="2">
+      <animate attributeName="stroke-dashoffset" from="30" to="0" dur="1.8s" repeatCount="indefinite"/>
+    </line>
+    <line x1="960" y1="540" x2="740"  y2="410" stroke="#00F0FF" stroke-dasharray="10 5" stroke-opacity="0.4" stroke-width="2">
+      <animate attributeName="stroke-dashoffset" from="30" to="0" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <path d="M740 670 Q550 750 450 820"    stroke="#FFD700" stroke-opacity="0.5" stroke-width="1"/>
+    <path d="M960 800 Q600 850 450 820"    stroke="#FFD700" stroke-opacity="0.3" stroke-width="1"/>
+    <path d="M1180 670 Q1350 750 1520 820" stroke="#FFD700" stroke-opacity="0.5" stroke-width="1"/>
+    <path d="M960 800 Q1300 850 1520 820"  stroke="#FFD700" stroke-opacity="0.3" stroke-width="1"/>
+    <path d="M1180 410 Q1350 330 1520 280" stroke="#FFD700" stroke-opacity="0.5" stroke-width="1"/>
+    <path d="M960 280 Q1300 200 1520 280"  stroke="#FFD700" stroke-opacity="0.3" stroke-width="1"/>
+  </svg>
+
+  <div class="header">
+    <p class="header-label">ҲУДУДИЙ ҚАМРОВ ВА ИЖТИМОИЙ ТАЪСИР</p>
+    <h1>МАҲАЛЛАЛАРДА <span>СУНЪИЙ ИНТЕЛЛЕКТ</span></h1>
+  </div>
+
+  <!-- Hub -->
+  <div class="hub">
+    <i class="fa-solid fa-brain"></i>
+    <span class="hub-label">AI MARKAZ</span>
+  </div>
+
+  <!-- Node 1: Top -->
+  <div class="mnode" style="left:50%; top:26%; animation-delay:0s;">
+    <i class="fa-solid fa-house-chimney"></i>
+  </div>
+  <span class="mnode-label" style="left:50%; top:19%; transform:translateX(-50%);">"Дўстлик" МФЙ</span>
+
+  <!-- Node 2: Top-Right -->
+  <div class="mnode" style="left:61.5%; top:38%; animation-delay:0.5s;">
+    <i class="fa-solid fa-house-chimney"></i>
+  </div>
+  <span class="mnode-label" style="left:65%; top:35%;">"Ғалаба" МФЙ</span>
+
+  <!-- Node 3: Bottom-Right -->
+  <div class="mnode" style="left:61.5%; top:62%; animation-delay:1s;">
+    <i class="fa-solid fa-house-chimney"></i>
+  </div>
+  <span class="mnode-label" style="left:65%; top:64%;">"Умид" МФЙ</span>
+
+  <!-- Node 4: Bottom -->
+  <div class="mnode" style="left:50%; top:74%; animation-delay:1.5s;">
+    <i class="fa-solid fa-house-chimney"></i>
+  </div>
+  <span class="mnode-label" style="left:50%; top:80%; transform:translateX(-50%);">"Истиқлол" МФЙ</span>
+
+  <!-- Node 5: Bottom-Left -->
+  <div class="mnode" style="left:38.5%; top:62%; animation-delay:2s;">
+    <i class="fa-solid fa-house-chimney"></i>
+  </div>
+  <span class="mnode-label" style="left:28%; top:64%;">"Тинчлик" МФЙ</span>
+
+  <!-- Node 6: Top-Left -->
+  <div class="mnode" style="left:38.5%; top:38%; animation-delay:2.5s;">
+    <i class="fa-solid fa-house-chimney"></i>
+  </div>
+  <span class="mnode-label" style="left:28%; top:35%;">"Зарафшон" МФЙ</span>
+
+  <!-- Stat badge -->
+  <div class="stat-badge">
+    <p class="num">50+</p>
+    <p class="lbl">ЛОЙИҲАЛАР</p>
+  </div>
+
+  <!-- Outcomes -->
+  <div class="outcome left">
+    <i class="fa-solid fa-user-graduate"></i>
+    <div>
+      <p class="outcome-title">ЁШЛАР ВА ТАЪЛИМ</p>
+      <p class="outcome-sub">5,000+ ёшлар қамраб олинди</p>
+    </div>
+  </div>
+
+  <div class="outcome right">
+    <i class="fa-solid fa-laptop-code"></i>
+    <div>
+      <p class="outcome-title">РАҚАМЛИ ЕЧИМЛАР</p>
+      <p class="outcome-sub">Маҳалла драйверлари</p>
+    </div>
+  </div>
+
+  <div class="outcome top-r">
+    <i class="fa-solid fa-wifi"></i>
+    <div>
+      <p class="outcome-title">ОНЛАЙН ХИЗМАТЛАР</p>
+      <p class="outcome-sub">100% рақамлаштириш</p>
+    </div>
+  </div>
+
+  <p class="page-num">08 / 12</p>
+
+</div>
+
+</body>
+</html>

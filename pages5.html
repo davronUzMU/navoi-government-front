@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Government & Business Training</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background-color: #05070D;
+  font-family: 'Open Sans', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── NAVBAR ── */
+.navbar {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+}
+.navbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 50px;
+  padding: 8px 12px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.nav-link {
+  display: inline-block;
+  font-family: 'Open Sans', sans-serif;
+  font-size: clamp(13px, 1.1vw, 18px);
+  font-weight: 400;
+  color: #FFFFFF;
+  text-decoration: none;
+  padding: 10px 28px;
+  border-radius: 40px;
+  transition: background 0.2s ease;
+  background: transparent;
+  cursor: pointer;
+}
+.nav-link:hover { background: rgba(255,255,255,0.08); }
+.nav-link-active {
+  position: relative;
+  display: inline-block;
+  font-family: 'Open Sans', sans-serif;
+  font-size: clamp(13px, 1.1vw, 18px);
+  font-weight: 600;
+  color: #FFFFFF;
+  text-decoration: none;
+  padding: 10px 28px;
+  border-radius: 40px;
+  cursor: pointer;
+  background: transparent;
+  z-index: 0;
+}
+.nav-link-active::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 40px;
+  padding: 2px;
+  background: linear-gradient(135deg, #a855f7, #ec4899, #f97316, #eab308);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: -1;
+}
+.nav-link-active:hover { background: rgba(255,255,255,0.06); }
+
+/* ── SLIDE ── */
+.slide {
+  position: relative;
+  width: 100%;
+  max-width: 1920px;
+  aspect-ratio: 16 / 9;
+  background-color: #05070D;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+@keyframes pulse-glow-gold {
+  0%,100% { filter: drop-shadow(0 0 5px rgba(255,215,0,0.3)); }
+  50%      { filter: drop-shadow(0 0 20px rgba(255,215,0,0.6)); }
+}
+
+/* Background blobs */
+.blob-top {
+  position: absolute;
+  left: 0; top: -18%;
+  width: 100%; height: 80%;
+  background: radial-gradient(ellipse at 50% 0%, rgba(11,60,93,0.45) 0%, transparent 65%);
+  z-index: 1;
+}
+.blob-bottom {
+  position: absolute;
+  left: -10%; bottom: -20%;
+  width: 40%; height: 60%;
+  background: radial-gradient(circle, rgba(0,34,68,0.4) 0%, transparent 70%);
+  z-index: 1;
+}
+
+/* Grid */
+.grid-overlay {
+  position: absolute; inset: 0; z-index: 2; opacity: 0.12;
+}
+
+/* Header */
+.header {
+  position: absolute;
+  left: 0; top: 7%;
+  width: 100%;
+  z-index: 10;
+  text-align: center;
+  padding: 0 5%;
+}
+.header-label {
+  font-size: clamp(9px, 1.05vw, 20px);
+  color: #00F0FF;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.header h1 {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: clamp(16px, 2.9vw, 56px);
+  color: #FFFFFF;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: 1%;
+}
+.header h1 span {
+  color: transparent;
+  -webkit-text-stroke: 1px #FFD700;
+}
+.header-line {
+  width: 10%;
+  height: 4px;
+  background: #00F0FF;
+  border-radius: 2px;
+  box-shadow: 0 0 12px rgba(0,240,255,0.5);
+  margin: 1.5% auto 0;
+}
+
+/* 3-column cards area */
+.cards-area {
+  position: absolute;
+  left: 0; right: 0;
+  top: 30%; bottom: 4%;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2%;
+  padding: 0 7%;
+}
+
+/* Side card (left & right) */
+.card-side {
+  flex: 0 0 26%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  background: rgba(11,60,93,0.3);
+  border: 1.5px solid rgba(0,240,255,0.3);
+  border-radius: clamp(12px, 1.6vw, 30px);
+  padding: 5% 6%;
+  text-align: center;
+}
+
+/* Center card (highlighted) */
+.card-center {
+  flex: 0 0 30%;
+  height: 105%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  background: linear-gradient(180deg, rgba(11,60,93,0.6) 0%, rgba(5,7,13,0.8) 100%);
+  border: 2px solid rgba(255,215,0,0.6);
+  border-radius: clamp(12px, 1.6vw, 30px);
+  padding: 5% 6%;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(255,215,0,0.08);
+  position: relative;
+  top: -2.5%;
+}
+
+/* Icon circle */
+.icon-circle {
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6%;
+  flex-shrink: 0;
+}
+.icon-circle.cyan {
+  width: clamp(50px, 6.8vw, 130px);
+  height: clamp(50px, 6.8vw, 130px);
+  background: rgba(0,5,13,0.8);
+  border: 2px solid #00F0FF;
+  box-shadow: 0 0 20px rgba(0,240,255,0.3);
+  animation: float 6s ease-in-out infinite;
+}
+.icon-circle.gold {
+  width: clamp(60px, 7.8vw, 150px);
+  height: clamp(60px, 7.8vw, 150px);
+  background: rgba(0,5,13,0.9);
+  border: 3px solid #FFD700;
+  box-shadow: 0 0 30px rgba(255,215,0,0.4);
+  animation: pulse-glow-gold 4s infinite;
+}
+.icon-circle i {
+  font-size: clamp(22px, 3.1vw, 60px);
+}
+.icon-circle.cyan i  { color: #00F0FF; }
+.icon-circle.gold i  { color: #FFD700; }
+
+/* Card title */
+.card-title {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: clamp(11px, 1.25vw, 24px);
+  color: #FFFFFF;
+  text-transform: uppercase;
+  margin-bottom: 2%;
+}
+.card-subtitle {
+  font-size: clamp(8px, 0.83vw, 16px);
+  color: #FFD700;
+  font-weight: 600;
+  margin-bottom: 3%;
+}
+
+/* Big number */
+.big-num {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: clamp(28px, 3.75vw, 72px);
+  line-height: 1;
+}
+.big-num.cyan { color: #00F0FF; }
+.big-num.gold {
+  font-size: clamp(36px, 5vw, 96px);
+  color: #FFD700;
+  font-weight: 900;
+}
+
+.small-label {
+  font-size: clamp(7px, 0.83vw, 16px);
+  color: #8F9BB3;
+  letter-spacing: 0.05em;
+  margin-top: 1%;
+  margin-bottom: 4%;
+}
+
+/* Target row */
+.target-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  font-size: clamp(8px, 0.9vw, 18px);
+  color: #FFFFFF;
+  margin-bottom: 2%;
+}
+.target-row span.val {
+  font-weight: 700;
+  color: #00F0FF;
+}
+
+/* Progress bar */
+.prog-track {
+  width: 100%;
+  height: clamp(4px, 0.65vw, 12px);
+  background: rgba(255,255,255,0.1);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 1%;
+}
+.prog-fill {
+  height: 100%;
+  background: #00F0FF;
+  border-radius: 6px;
+}
+.prog-label {
+  text-align: right;
+  font-size: clamp(7px, 0.73vw, 14px);
+  color: #00F0FF;
+  font-weight: 600;
+}
+
+/* Center card divider */
+.gold-divider {
+  width: 60%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #FFD700, transparent);
+  margin: 3% auto;
+}
+
+/* Center card description */
+.card-desc {
+  font-size: clamp(8px, 0.9vw, 18px);
+  color: #E0E6ED;
+  line-height: 1.6;
+  margin-bottom: 5%;
+}
+
+/* Badge pill */
+.badge-pill {
+  display: inline-block;
+  padding: clamp(4px, 0.5vw, 8px) clamp(10px, 1.05vw, 20px);
+  border: 1px solid #FFD700;
+  border-radius: 20px;
+  color: #FFD700;
+  font-size: clamp(7px, 0.73vw, 14px);
+  font-weight: 600;
+}
+
+/* Page number */
+.page-num {
+  position: absolute;
+  right: 3%; bottom: 2%;
+  font-size: clamp(8px, 0.85vw, 16px);
+  color: #4A5568;
+  z-index: 10;
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR: Home + Page4(active) + Page5 -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="pages5.html" class="nav-link-active">Page 4</a>
+    <a href="pages6.html" class="nav-link">Page 5</a>
+  </div>
+</nav>
+
+<!-- SLIDE -->
+<div class="slide">
+
+  <div class="blob-top"></div>
+  <div class="blob-bottom"></div>
+
+  <svg class="grid-overlay" viewBox="0 0 1920 1080"
+       preserveAspectRatio="xMidYMid slice" fill="none"
+       xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse">
+        <path d="M100 0L0 0 0 100" fill="none" stroke="#00F0FF" stroke-width="0.5"/>
+      </pattern>
+    </defs>
+    <rect width="1920" height="1080" fill="url(#grid)"/>
+  </svg>
+
+  <!-- Header -->
+  <div class="header">
+    <p class="header-label">РАҚАМЛИ САВОДХОНЛИК ВА МАЛАКА ОШИРИШ</p>
+    <h1>ДАВЛАТ ВА ТАДБИРКОРЛИК <span>ТАЙЁРГАРЛИГИ</span></h1>
+    <div class="header-line"></div>
+  </div>
+
+  <!-- Cards -->
+  <div class="cards-area">
+
+    <!-- LEFT: Government -->
+    <div class="card-side">
+      <div class="icon-circle cyan" style="animation-delay:0s;">
+        <i class="fa-solid fa-landmark"></i>
+      </div>
+      <p class="card-title">Давлат Хизматчилари</p>
+      <p class="big-num cyan">200+</p>
+      <p class="small-label">ЎҚИТИЛГАН (АМАЛДА)</p>
+      <div class="target-row">
+        <span>Мақсад (2026):</span>
+        <span class="val">400</span>
+      </div>
+      <div class="prog-track">
+        <div class="prog-fill" style="width:50%;"></div>
+      </div>
+      <p class="prog-label">50% Бажарилди</p>
+    </div>
+
+    <!-- CENTER: Teachers (highlighted) -->
+    <div class="card-center">
+      <div class="icon-circle gold">
+        <i class="fa-solid fa-chalkboard-user"></i>
+      </div>
+      <p class="card-title">ЎҚИТУВЧИЛАР</p>
+      <p class="card-subtitle">МАХСУС ДАСТУР (PQ-58)</p>
+      <p class="big-num gold">200</p>
+      <div class="gold-divider"></div>
+      <p class="card-desc">
+        Информатика ва рақамли технологиялар йўналишида малака оширган педагог кадрлар.
+      </p>
+      <div class="badge-pill">100% БАЖАРИЛДИ</div>
+    </div>
+
+    <!-- RIGHT: Entrepreneurs -->
+    <div class="card-side">
+      <div class="icon-circle cyan" style="animation-delay:1s;">
+        <i class="fa-solid fa-briefcase"></i>
+      </div>
+      <p class="card-title">Тадбиркорлар</p>
+      <p class="big-num cyan">50+</p>
+      <p class="small-label">ЖАЛБ ҚИЛИНГАН</p>
+      <div class="target-row">
+        <span>Мақсад (2026):</span>
+        <span class="val">150</span>
+      </div>
+      <div class="prog-track">
+        <div class="prog-fill" style="width:33%;"></div>
+      </div>
+      <p class="prog-label">33% Бажарилди</p>
+    </div>
+
+  </div>
+
+  <p class="page-num">05 / 12</p>
+
+</div>
+
+</body>
+</html>

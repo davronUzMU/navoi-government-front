@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Key Metrics Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background-color: #05070D;
+  font-family: 'Open Sans', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── NAVBAR ── */
+.navbar {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+}
+.navbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 50px;
+  padding: 8px 12px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.nav-link {
+  display: inline-block;
+  font-family: 'Open Sans', sans-serif;
+  font-size: clamp(13px, 1.1vw, 18px);
+  font-weight: 400;
+  color: #FFFFFF;
+  text-decoration: none;
+  padding: 10px 28px;
+  border-radius: 40px;
+  transition: background 0.2s ease;
+  background: transparent;
+  cursor: pointer;
+}
+.nav-link:hover { background: rgba(255,255,255,0.08); }
+.nav-link-active {
+  position: relative;
+  display: inline-block;
+  font-family: 'Open Sans', sans-serif;
+  font-size: clamp(13px, 1.1vw, 18px);
+  font-weight: 600;
+  color: #FFFFFF;
+  text-decoration: none;
+  padding: 10px 28px;
+  border-radius: 40px;
+  cursor: pointer;
+  background: transparent;
+  z-index: 0;
+}
+.nav-link-active::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 40px;
+  padding: 2px;
+  background: linear-gradient(135deg, #a855f7, #ec4899, #f97316, #eab308);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: -1;
+}
+.nav-link-active:hover { background: rgba(255,255,255,0.06); }
+
+/* ── SLIDE ── */
+.slide {
+  position: relative;
+  width: 100%;
+  max-width: 1920px;
+  aspect-ratio: 16 / 9;
+  background-color: #05070D;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* Animations */
+@keyframes pulse-blue {
+  0%,100% { box-shadow: 0 0 0 0 rgba(0,240,255,0.2); border-color: rgba(0,240,255,0.3); }
+  50%      { box-shadow: 0 0 16px 0 rgba(0,240,255,0.4); border-color: rgba(0,240,255,0.8); }
+}
+@keyframes pulse-gold {
+  0%,100% { box-shadow: 0 0 0 0 rgba(255,215,0,0.2); border-color: rgba(255,215,0,0.3); }
+  50%      { box-shadow: 0 0 16px 0 rgba(255,215,0,0.4); border-color: rgba(255,215,0,0.8); }
+}
+@keyframes float-icon {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* BG */
+.bg-glow {
+  position: absolute; inset: 0; z-index: 1;
+  background: radial-gradient(ellipse at 50% 50%, rgba(11,60,93,0.4) 0%, #05070D 70%);
+}
+.grid-overlay { position: absolute; inset: 0; z-index: 1; opacity: 0.08; }
+
+/* Header */
+.header {
+  position: absolute;
+  left: 5%; top: 5.5%;
+  width: 90%;
+  z-index: 10;
+}
+.header-label {
+  font-size: clamp(9px, 1.05vw, 20px);
+  color: #00F0FF;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.header h1 {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: clamp(18px, 3.35vw, 64px);
+  color: #FFFFFF;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-top: 0.5%;
+}
+.header h1 span { color: transparent; -webkit-text-stroke: 1px #FFD700; }
+
+/* Cards grid: 3 top + 2 bottom centered */
+.grid-top {
+  position: absolute;
+  left: 5%; right: 5%;
+  top: 24%;
+  display: flex;
+  gap: 2%;
+  z-index: 10;
+  height: 33%;
+}
+.grid-bot {
+  position: absolute;
+  left: 18%; right: 18%;
+  top: 60%;
+  display: flex;
+  gap: 3%;
+  z-index: 10;
+  height: 33%;
+}
+
+/* Single metric card */
+.mcard {
+  flex: 1;
+  background: rgba(11,60,93,0.25);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-width: 1px;
+  border-style: solid;
+  border-radius: clamp(10px, 1.3vw, 20px);
+  display: flex;
+  flex-direction: column;
+  padding: 5% 6%;
+  position: relative;
+  overflow: hidden;
+}
+.mcard.blue { animation: pulse-blue 4s infinite; }
+.mcard.gold { animation: pulse-gold 4.5s infinite; }
+.mcard.blue2 { animation: pulse-blue 4s infinite 1s; }
+.mcard.gold2 { animation: pulse-gold 4.5s infinite 0.5s; }
+.mcard.blue3 { animation: pulse-blue 4s infinite 1.5s; }
+
+/* Card icon */
+.mcard-icon {
+  font-size: clamp(18px, 2.6vw, 50px);
+  margin-bottom: 6%;
+  animation: float-icon 5s ease-in-out infinite;
+}
+.blue  .mcard-icon,
+.blue2 .mcard-icon,
+.blue3 .mcard-icon { color: #00F0FF; filter: drop-shadow(0 0 8px rgba(0,240,255,0.6)); }
+.gold  .mcard-icon,
+.gold2 .mcard-icon { color: #FFD700; filter: drop-shadow(0 0 8px rgba(255,215,0,0.6)); }
+
+/* Big number */
+.mcard-num {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: clamp(22px, 4.2vw, 80px);
+  color: #FFFFFF;
+  line-height: 1;
+  animation: fade-up 1s ease-out;
+}
+.mcard-num sup {
+  font-size: 0.55em;
+  vertical-align: top;
+}
+.blue  .mcard-num sup,
+.blue2 .mcard-num sup,
+.blue3 .mcard-num sup { color: #00F0FF; }
+.gold  .mcard-num sup,
+.gold2 .mcard-num sup { color: #FFD700; }
+
+/* Title */
+.mcard-title {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: clamp(8px, 1.05vw, 20px);
+  text-transform: uppercase;
+  margin-top: 3%;
+}
+.blue  .mcard-title,
+.blue2 .mcard-title,
+.blue3 .mcard-title { color: #00F0FF; }
+.gold  .mcard-title,
+.gold2 .mcard-title { color: #FFD700; }
+
+/* Subtitle */
+.mcard-sub {
+  font-size: clamp(7px, 0.75vw, 14px);
+  color: #8F9BB3;
+  margin-top: 1.5%;
+}
+
+/* Page number */
+.page-num {
+  position: absolute;
+  right: 3%; bottom: 2%;
+  font-size: clamp(8px, 0.85vw, 16px);
+  color: #4A5568;
+  z-index: 10;
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR: Home + Page8(active) + Page9 -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="pages10.html" class="nav-link-active">Page 9</a>
+    <a href="pages11.html" class="nav-link">Page 10</a>
+  </div>
+</nav>
+
+<div class="slide">
+
+  <div class="bg-glow"></div>
+
+  <svg class="grid-overlay" viewBox="0 0 1920 1080"
+       preserveAspectRatio="xMidYMid slice" fill="none"
+       xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+        <path d="M60 0L0 0 0 60" fill="none" stroke="#00F0FF" stroke-width="0.5" opacity="0.1"/>
+      </pattern>
+    </defs>
+    <rect width="1920" height="1080" fill="url(#grid)"/>
+  </svg>
+
+  <!-- Header -->
+  <div class="header">
+    <p class="header-label">2026 ЙИЛ САРҲИСОБИ</p>
+    <h1>АСОСИЙ <span>КЎРСАТКИЧЛАР</span></h1>
+  </div>
+
+  <!-- Top row: 3 cards -->
+  <div class="grid-top">
+
+    <div class="mcard blue">
+      <i class="fa-solid fa-users-viewfinder mcard-icon"></i>
+      <p class="mcard-num">60,000<sup>+</sup></p>
+      <p class="mcard-title">АҲОЛИ ЎҚИТИЛДИ</p>
+      <p class="mcard-sub">Рақамли саводхонлик</p>
+    </div>
+
+    <div class="mcard gold">
+      <i class="fa-solid fa-certificate mcard-icon" style="animation-delay:0.5s;"></i>
+      <p class="mcard-num">40<sup>+</sup></p>
+      <p class="mcard-title">ХАЛҚАРО IT СЕРТИФИКАТ</p>
+      <p class="mcard-sub">Глобал тан олинган</p>
+    </div>
+
+    <div class="mcard blue2">
+      <i class="fa-solid fa-user-tie mcard-icon" style="animation-delay:1s;"></i>
+      <p class="mcard-num">200<sup>+</sup></p>
+      <p class="mcard-title">ДАВЛАТ ХИЗМАТЧИЛАРИ</p>
+      <p class="mcard-sub">Рақамли малака</p>
+    </div>
+
+  </div>
+
+  <!-- Bottom row: 2 cards centered -->
+  <div class="grid-bot">
+
+    <div class="mcard gold2">
+      <i class="fa-solid fa-building mcard-icon" style="animation-delay:1.5s;"></i>
+      <p class="mcard-num">50<sup>+</sup></p>
+      <p class="mcard-title">IT PARK РЕЗИДЕНТЛАРИ</p>
+      <p class="mcard-sub">Рақамли экотизим</p>
+    </div>
+
+    <div class="mcard blue3">
+      <i class="fa-solid fa-rocket mcard-icon" style="animation-delay:2s;"></i>
+      <p class="mcard-num">20</p>
+      <p class="mcard-title">ИННОВАЦИОН СТАРТАП</p>
+      <p class="mcard-sub">Венчур молиялаштириш</p>
+    </div>
+
+  </div>
+
+  <p class="page-num">10 / 12</p>
+
+</div>
+
+</body>
+</html>

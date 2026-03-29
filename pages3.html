@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Education Scale</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background-color: #05070D;
+  font-family: 'Open Sans', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── NAVBAR ── */
+.navbar {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+}
+.navbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 50px;
+  padding: 8px 12px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.nav-link {
+  display: inline-block;
+  font-family: 'Open Sans', sans-serif;
+  font-size: clamp(13px, 1.1vw, 18px);
+  font-weight: 400;
+  color: #FFFFFF;
+  text-decoration: none;
+  padding: 10px 28px;
+  border-radius: 40px;
+  transition: background 0.2s ease;
+  background: transparent;
+  cursor: pointer;
+}
+.nav-link:hover { background: rgba(255,255,255,0.08); }
+.nav-link-active {
+  position: relative;
+  display: inline-block;
+  font-family: 'Open Sans', sans-serif;
+  font-size: clamp(13px, 1.1vw, 18px);
+  font-weight: 600;
+  color: #FFFFFF;
+  text-decoration: none;
+  padding: 10px 28px;
+  border-radius: 40px;
+  cursor: pointer;
+  background: transparent;
+  z-index: 0;
+}
+.nav-link-active::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 40px;
+  padding: 2px;
+  background: linear-gradient(135deg, #a855f7, #ec4899, #f97316, #eab308);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: -1;
+}
+.nav-link-active:hover { background: rgba(255,255,255,0.06); }
+
+/* ── SLIDE ── */
+.slide {
+  position: relative;
+  width: 100%;
+  max-width: 1920px;
+  aspect-ratio: 16 / 9;
+  background-color: #05070D;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* Animations */
+@keyframes glow-pulse {
+  0%,100% { filter: drop-shadow(0 0 5px rgba(0,240,255,0.5)); }
+  50%      { filter: drop-shadow(0 0 15px rgba(0,240,255,0.8)); }
+}
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+/* Background blobs */
+.blob-blue {
+  position: absolute; left: -10%; top: -18%;
+  width: 52%; aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(11,60,93,0.45) 0%, transparent 70%);
+  z-index: 1;
+}
+.blob-gold {
+  position: absolute; right: -5%; bottom: -15%;
+  width: 45%; aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(255,215,0,0.08) 0%, transparent 70%);
+  z-index: 1;
+}
+
+/* Grid */
+.grid-overlay {
+  position: absolute; inset: 0; z-index: 2; opacity: 0.09;
+}
+
+/* Header */
+.header {
+  position: absolute;
+  left: 5%; top: 7%;
+  width: 90%;
+  z-index: 10;
+}
+.header-label {
+  font-size: clamp(9px, 1.05vw, 20px);
+  color: #00F0FF;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.header h1 {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: clamp(18px, 3.35vw, 64px);
+  color: #FFFFFF;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-top: 0.5%;
+}
+.header h1 span {
+  color: transparent;
+  -webkit-text-stroke: 1px #FFD700;
+}
+.header-line {
+  width: 7.8%;
+  height: 4px;
+  background: #00F0FF;
+  border-radius: 2px;
+  margin-top: 1%;
+}
+
+/* Two-column layout */
+.main-area {
+  position: absolute;
+  left: 5%; right: 5%;
+  top: 28%; bottom: 6%;
+  z-index: 10;
+  display: flex;
+  gap: 3%;
+  align-items: stretch;
+}
+
+/* LEFT: circular progress */
+.left-col {
+  flex: 0 0 34%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.circle-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: 100%;
+}
+
+.circle-wrap svg {
+  width: 100%;
+  height: 100%;
+}
+
+.circle-center-text {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+}
+.circle-number {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: clamp(18px, 4vw, 80px);
+  color: #FFD700;
+  line-height: 1;
+  display: block;
+}
+.circle-label {
+  font-size: clamp(8px, 1.1vw, 22px);
+  color: #FFFFFF;
+  font-weight: 300;
+  text-transform: uppercase;
+  margin-top: 4%;
+  display: block;
+}
+
+/* RIGHT: glass panel */
+.right-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: rgba(11,60,93,0.3);
+  border: 1px solid rgba(0,240,255,0.2);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 20px;
+  padding: 4% 5%;
+  gap: 0;
+}
+
+.panel-title {
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(12px, 1.46vw, 28px);
+  color: #FFFFFF;
+  font-weight: 600;
+  margin-bottom: 4%;
+}
+
+/* Stats row */
+.stats-row {
+  display: flex;
+  gap: 6%;
+  margin-bottom: 4%;
+}
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 10%;
+}
+.stat-icon {
+  font-size: clamp(14px, 2vw, 40px);
+}
+.stat-icon.cyan { color: #00F0FF; }
+.stat-icon.gold { color: #FFD700; }
+.stat-sub {
+  font-size: clamp(7px, 0.95vw, 18px);
+  color: #8F9BB3;
+  display: block;
+}
+.stat-val {
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(11px, 1.9vw, 36px);
+  font-weight: 700;
+  display: block;
+  margin-top: 2%;
+}
+.stat-val.white { color: #FFFFFF; }
+.stat-val.gold  { color: #FFD700; }
+
+.divider-line {
+  width: 100%;
+  height: 1px;
+  background: rgba(255,255,255,0.1);
+  margin-bottom: 4%;
+}
+
+/* Bars */
+.bar-row {
+  margin-bottom: 4%;
+}
+.bar-row:last-child { margin-bottom: 0; }
+.bar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 1.5%;
+}
+.bar-label {
+  font-size: clamp(8px, 0.95vw, 18px);
+  color: #FFFFFF;
+}
+.bar-pct {
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(8px, 0.95vw, 18px);
+  font-weight: 700;
+}
+.bar-pct.cyan { color: #00F0FF; }
+.bar-pct.gold { color: #FFD700; }
+
+.bar-track {
+  width: 100%;
+  height: clamp(4px, 0.55vw, 10px);
+  background: rgba(255,255,255,0.1);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 5px;
+}
+.bar-fill.cyan {
+  background: linear-gradient(90deg, #00F0FF, #0066CC);
+  box-shadow: 0 0 8px rgba(0,240,255,0.5);
+}
+.bar-fill.gold {
+  background: linear-gradient(90deg, #FFD700, #FFA500);
+  box-shadow: 0 0 8px rgba(255,215,0,0.5);
+}
+
+/* Page number */
+.page-num {
+  position: absolute;
+  right: 3%; bottom: 2%;
+  font-size: clamp(8px, 0.85vw, 16px);
+  color: #4A5568;
+  z-index: 10;
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR: Home + Page2(active) + Page3 -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="pages3.html" class="nav-link-active">Page 2</a>
+    <a href="pages4.html" class="nav-link">Page 3</a>
+  </div>
+</nav>
+
+<!-- SLIDE -->
+<div class="slide">
+
+  <div class="blob-blue"></div>
+  <div class="blob-gold"></div>
+
+  <svg class="grid-overlay" viewBox="0 0 1920 1080"
+       preserveAspectRatio="xMidYMid slice" fill="none"
+       xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
+        <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+      </pattern>
+    </defs>
+    <rect width="1920" height="1080" fill="url(#grid)"/>
+  </svg>
+
+  <!-- Header -->
+  <div class="header">
+    <p class="header-label">СТРАТЕГИК ЙЎНАЛИШ №1</p>
+    <h1>СУНЪИЙ ИНТЕЛЛЕКТ <span>ТАЪЛИМ КЎЛАМИ</span></h1>
+    <div class="header-line"></div>
+  </div>
+
+  <!-- Main area -->
+  <div class="main-area">
+
+    <!-- LEFT: Circular progress -->
+    <div class="left-col">
+      <div class="circle-wrap">
+        <svg viewBox="0 0 650 650" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="glow-arc" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="8" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <linearGradient id="grad-arc" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#00F0FF"/>
+              <stop offset="100%" stop-color="#0066CC"/>
+            </linearGradient>
+          </defs>
+          <!-- Track -->
+          <circle cx="325" cy="325" r="250" fill="none"
+                  stroke="#0B3C5D" stroke-opacity="0.3" stroke-width="40"/>
+          <!-- Inner dashed ring -->
+          <circle cx="325" cy="325" r="200" fill="none"
+                  stroke="#00F0FF" stroke-dasharray="4 8" stroke-width="2" opacity="0.5"/>
+          <!-- Progress arc 75% (circumference≈1570, offset=392.5) -->
+          <circle cx="325" cy="325" r="250" fill="none"
+                  stroke="url(#grad-arc)" stroke-width="40"
+                  stroke-linecap="round" stroke-dasharray="1570"
+                  stroke-dashoffset="1570"
+                  transform="rotate(-90 325 325)"
+                  filter="url(#glow-arc)">
+            <animate attributeName="stroke-dashoffset"
+                     from="1570" to="392.5"
+                     dur="2.5s" fill="freeze"
+                     calcMode="spline"
+                     keyTimes="0;1"
+                     keySplines="0.42,0,0.58,1"/>
+          </circle>
+        </svg>
+        <div class="circle-center-text">
+          <span class="circle-number">60k+</span>
+          <span class="circle-label">Ўқитилганлар</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Metrics panel -->
+    <div class="right-col">
+
+      <p class="panel-title">МАҚСАД ВА НАТИЖАЛАР</p>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-item">
+          <i class="fa-solid fa-bullseye stat-icon cyan"></i>
+          <div>
+            <span class="stat-sub">Умумий мақсад (2026)</span>
+            <span class="stat-val white">80,000</span>
+          </div>
+        </div>
+        <div class="stat-item">
+          <i class="fa-solid fa-circle-check stat-icon gold"></i>
+          <div>
+            <span class="stat-sub">Амалдаги натижа</span>
+            <span class="stat-val gold">60,000+</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider-line"></div>
+
+      <!-- Bar 1: 78% -->
+      <div class="bar-row">
+        <div class="bar-header">
+          <span class="bar-label">Ёшлар ва талабалар (Future Skills)</span>
+          <span class="bar-pct cyan">78%</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill cyan" style="width:78%;"></div>
+        </div>
+      </div>
+
+      <!-- Bar 2: 65% -->
+      <div class="bar-row">
+        <div class="bar-header">
+          <span class="bar-label">Давлат хизматчилари (Digital Gov)</span>
+          <span class="bar-pct cyan">65%</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill cyan" style="width:65%;"></div>
+        </div>
+      </div>
+
+      <!-- Bar 3: 82% -->
+      <div class="bar-row">
+        <div class="bar-header">
+          <span class="bar-label">IT Мутахассислар (Advanced AI)</span>
+          <span class="bar-pct gold">82%</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill gold" style="width:82%;"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <p class="page-num">03 / 12</p>
+
+</div>
+
+</body>
+</html>

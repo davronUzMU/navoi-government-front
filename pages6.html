@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IT Park Ecosystem</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background-color: #05070D;
+  font-family: 'Open Sans', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── NAVBAR ── */
+.navbar {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+}
+.navbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 50px;
+  padding: 8px 12px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.nav-link {
+  display: inline-block;
+  font-family: 'Open Sans', sans-serif;
+  font-size: clamp(13px, 1.1vw, 18px);
+  font-weight: 400;
+  color: #FFFFFF;
+  text-decoration: none;
+  padding: 10px 28px;
+  border-radius: 40px;
+  transition: background 0.2s ease;
+  background: transparent;
+  cursor: pointer;
+}
+.nav-link:hover { background: rgba(255,255,255,0.08); }
+.nav-link-active {
+  position: relative;
+  display: inline-block;
+  font-family: 'Open Sans', sans-serif;
+  font-size: clamp(13px, 1.1vw, 18px);
+  font-weight: 600;
+  color: #FFFFFF;
+  text-decoration: none;
+  padding: 10px 28px;
+  border-radius: 40px;
+  cursor: pointer;
+  background: transparent;
+  z-index: 0;
+}
+.nav-link-active::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 40px;
+  padding: 2px;
+  background: linear-gradient(135deg, #a855f7, #ec4899, #f97316, #eab308);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: -1;
+}
+.nav-link-active:hover { background: rgba(255,255,255,0.06); }
+
+/* ── SLIDE ── */
+.slide {
+  position: relative;
+  width: 100%;
+  max-width: 1920px;
+  aspect-ratio: 16 / 9;
+  background-color: #05070D;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* Animations */
+@keyframes float-node {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+@keyframes float-node-delayed {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(10px); }
+}
+@keyframes pulse-ring {
+  0%,100% { transform: scale(0.95); opacity: 0.5; }
+  50%      { transform: scale(1.05); opacity: 0.2; }
+}
+@keyframes dash-flow {
+  to { stroke-dashoffset: 0; }
+}
+
+/* BG glows */
+.blob-center {
+  position: absolute;
+  left: 25%; top: -10%;
+  width: 50%; aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(11,60,93,0.22) 0%, transparent 70%);
+  z-index: 1;
+}
+.blob-tl {
+  position: absolute;
+  left: -10%; top: -18%;
+  width: 40%; aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(0,34,68,0.32) 0%, transparent 70%);
+  z-index: 1;
+}
+
+/* Hex grid */
+.grid-overlay {
+  position: absolute; inset: 0; z-index: 1; opacity: 0.13;
+}
+
+/* Header */
+.header {
+  position: absolute;
+  left: 5%; top: 5.5%;
+  width: 90%;
+  z-index: 10;
+}
+.header-label {
+  font-size: clamp(9px, 1.05vw, 20px);
+  color: #00F0FF;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.header h1 {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: clamp(18px, 3.35vw, 64px);
+  color: #FFFFFF;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-top: 0.5%;
+}
+.header h1 span {
+  color: transparent;
+  -webkit-text-stroke: 1px #00F0FF;
+}
+
+/* Two-column layout */
+.main-area {
+  position: absolute;
+  left: 5%; right: 5%;
+  top: 24%; bottom: 5%;
+  z-index: 10;
+  display: flex;
+  gap: 3%;
+  align-items: stretch;
+}
+
+/* LEFT: stats card */
+.left-col {
+  flex: 0 0 28%;
+  display: flex;
+  flex-direction: column;
+  background: rgba(11,60,93,0.25);
+  border: 1px solid rgba(0,240,255,0.2);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border-radius: clamp(12px, 1.6vw, 20px);
+  padding: 5% 6%;
+}
+
+.card-title {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: clamp(12px, 1.25vw, 24px);
+  color: #FFFFFF;
+  margin-bottom: 3%;
+}
+.card-line {
+  width: 15%;
+  height: 3px;
+  background: #00F0FF;
+  border-radius: 2px;
+  margin-bottom: 6%;
+}
+
+/* 50 → 60 counter */
+.counter-row {
+  display: flex;
+  align-items: center;
+  gap: 6%;
+  margin-bottom: 4%;
+}
+.old-num {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 600;
+  font-size: clamp(22px, 3.35vw, 64px);
+  color: #8F9BB3;
+  opacity: 0.5;
+  line-height: 1;
+}
+.old-year {
+  font-size: clamp(7px, 0.73vw, 14px);
+  color: #8F9BB3;
+}
+.arrow-icon {
+  font-size: clamp(14px, 2.1vw, 40px);
+  color: #00F0FF;
+  opacity: 0.8;
+}
+.new-num {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: clamp(32px, 5vw, 96px);
+  color: #00F0FF;
+  line-height: 1;
+}
+.new-year {
+  font-size: clamp(7px, 0.83vw, 16px);
+  color: #FFFFFF;
+  font-weight: 700;
+  margin-top: 4%;
+}
+
+.divider-h {
+  width: 100%;
+  height: 1px;
+  background: rgba(255,255,255,0.1);
+  margin: 4% 0;
+}
+
+.growth-row {
+  display: flex;
+  align-items: center;
+  gap: 5%;
+}
+.growth-icon {
+  font-size: clamp(12px, 1.25vw, 24px);
+  color: #FFD700;
+}
+.growth-text {
+  font-size: clamp(8px, 0.83vw, 16px);
+  color: #FFFFFF;
+}
+.growth-text span {
+  color: #FFD700;
+  font-weight: 700;
+}
+
+/* RIGHT: network map */
+.right-col {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+}
+
+.network-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Nodes */
+.node {
+  position: absolute;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(11,60,93,0.4);
+  border: 1px solid rgba(0,240,255,0.3);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  text-align: center;
+  gap: 4%;
+}
+
+/* Center hub */
+.node-hub {
+  width: clamp(80px, 13vw, 220px);
+  height: clamp(80px, 13vw, 220px);
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  border: 2px solid #00F0FF;
+  background: linear-gradient(135deg, rgba(11,60,93,0.8), rgba(5,7,13,0.9));
+  z-index: 6;
+}
+.node-hub i { font-size: clamp(16px, 2.6vw, 50px); color: #FFFFFF; }
+.node-hub .n-title { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: clamp(8px, 1.05vw, 20px); color: #FFFFFF; }
+.node-hub .n-sub { font-size: clamp(6px, 0.7vw, 13px); color: #00F0FF; letter-spacing: 0.1em; }
+
+/* Pulse ring behind hub */
+.pulse-ring {
+  position: absolute;
+  width: clamp(90px, 14.5vw, 240px);
+  height: clamp(90px, 14.5vw, 240px);
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid rgba(0,240,255,0.1);
+  box-shadow: 0 0 40px rgba(0,240,255,0.08);
+  animation: pulse-ring 6s infinite;
+  z-index: 5;
+}
+
+/* Satellite node: Sensorika (top-left) */
+.node-sensorika {
+  width: clamp(55px, 9vw, 155px);
+  height: clamp(55px, 9vw, 155px);
+  top: 10%; left: 8%;
+  border-color: #FFD700;
+  animation: float-node 6s ease-in-out infinite;
+  z-index: 6;
+}
+.node-sensorika i { font-size: clamp(12px, 2.1vw, 38px); color: #FFD700; }
+.node-sensorika .n-title { font-size: clamp(7px, 0.9vw, 16px); color: #FFFFFF; font-weight: 700; font-family: 'Montserrat', sans-serif; }
+.node-sensorika .n-sub  { font-size: clamp(5px, 0.65vw, 11px); color: #FFD700; }
+
+/* Satellite node: Uy Sot (bottom-right) */
+.node-uysot {
+  width: clamp(55px, 9vw, 155px);
+  height: clamp(55px, 9vw, 155px);
+  bottom: 10%; right: 8%;
+  animation: float-node-delayed 7s ease-in-out infinite;
+  z-index: 6;
+}
+.node-uysot i { font-size: clamp(12px, 2.1vw, 38px); color: #00F0FF; }
+.node-uysot .n-title { font-size: clamp(7px, 0.9vw, 16px); color: #FFFFFF; font-weight: 700; font-family: 'Montserrat', sans-serif; }
+.node-uysot .n-sub  { font-size: clamp(5px, 0.65vw, 11px); color: #00F0FF; }
+
+/* Satellite node: IT Outsourcing (bottom-left) */
+.node-out {
+  width: clamp(45px, 7.3vw, 125px);
+  height: clamp(45px, 7.3vw, 125px);
+  bottom: 14%; left: 10%;
+  opacity: 0.75;
+  z-index: 5;
+}
+.node-out i { font-size: clamp(10px, 1.6vw, 28px); color: #8F9BB3; }
+.node-out .n-title { font-size: clamp(5px, 0.7vw, 12px); color: #E0E6ED; font-family: 'Open Sans', sans-serif; }
+
+/* Satellite node: Mobile Apps (top-right) */
+.node-mobile {
+  width: clamp(45px, 7.3vw, 125px);
+  height: clamp(45px, 7.3vw, 125px);
+  top: 14%; right: 10%;
+  opacity: 0.75;
+  z-index: 5;
+}
+.node-mobile i { font-size: clamp(10px, 1.6vw, 28px); color: #8F9BB3; }
+.node-mobile .n-title { font-size: clamp(5px, 0.7vw, 12px); color: #E0E6ED; font-family: 'Open Sans', sans-serif; }
+
+/* Page number */
+.page-num {
+  position: absolute;
+  right: 3%; bottom: 2%;
+  font-size: clamp(8px, 0.85vw, 16px);
+  color: #4A5568;
+  z-index: 10;
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR: Home + Page5(active) + Page6 -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="pages6.html" class="nav-link-active">Page 5</a>
+    <a href="pages7.html" class="nav-link">Page 6</a>
+  </div>
+</nav>
+
+<!-- SLIDE -->
+<div class="slide">
+
+  <div class="blob-center"></div>
+  <div class="blob-tl"></div>
+
+  <!-- Hex grid -->
+  <svg class="grid-overlay" viewBox="0 0 1920 1080"
+       preserveAspectRatio="xMidYMid slice" fill="none"
+       xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="hex" width="50" height="86.6" patternUnits="userSpaceOnUse">
+        <path d="M25 0 L50 14.4 L50 43.3 L25 57.7 L0 43.3 L0 14.4 Z"
+              fill="none" stroke="#00F0FF" stroke-width="1"/>
+      </pattern>
+    </defs>
+    <rect width="1920" height="1080" fill="url(#hex)"/>
+  </svg>
+
+  <!-- Header -->
+  <div class="header">
+    <p class="header-label">РАҚАМЛИ ИННОВАЦИЯЛАР МАРКАЗИ</p>
+    <h1>IT-ПАРК <span>ЭКОТИЗИМИ</span></h1>
+  </div>
+
+  <!-- Main area -->
+  <div class="main-area">
+
+    <!-- LEFT: stats card -->
+    <div class="left-col">
+      <p class="card-title">РЕЗИДЕНТЛАР СОНИ</p>
+      <div class="card-line"></div>
+
+      <div class="counter-row">
+        <div>
+          <p class="old-num">50</p>
+          <p class="old-year">2025 ЙИЛ</p>
+        </div>
+        <i class="fa-solid fa-arrow-right-long arrow-icon"></i>
+        <div>
+          <p class="new-num">60</p>
+          <p class="new-year">2026 ЙИЛ</p>
+        </div>
+      </div>
+
+      <div class="divider-h"></div>
+
+      <div class="growth-row">
+        <i class="fa-solid fa-chart-line growth-icon"></i>
+        <p class="growth-text"><span>+20%</span> Йиллик ўсиш</p>
+      </div>
+    </div>
+
+    <!-- RIGHT: network map -->
+    <div class="right-col">
+
+      <!-- SVG connection lines -->
+      <svg class="network-svg" viewBox="0 0 700 500" preserveAspectRatio="xMidYMid meet"
+           fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- center ~350,250 | sensorika ~110,80 | uysot ~590,400 | out ~110,400 | mobile ~590,80 -->
+        <line x1="350" y1="250" x2="110" y2="80"
+              stroke="#00F0FF" stroke-width="1" stroke-dasharray="10 5" opacity="0.4">
+          <animate attributeName="stroke-dashoffset" from="100" to="0" dur="2s" repeatCount="indefinite"/>
+        </line>
+        <line x1="350" y1="250" x2="590" y2="400"
+              stroke="#00F0FF" stroke-width="1" stroke-dasharray="10 5" opacity="0.4">
+          <animate attributeName="stroke-dashoffset" from="0" to="100" dur="3s" repeatCount="indefinite"/>
+        </line>
+        <line x1="350" y1="250" x2="110" y2="400"
+              stroke="#00F0FF" stroke-width="1" opacity="0.2"/>
+        <line x1="350" y1="250" x2="590" y2="80"
+              stroke="#00F0FF" stroke-width="1" opacity="0.2"/>
+        <!-- Animated pulses -->
+        <circle r="4" fill="#FFD700">
+          <animateMotion path="M350,250 L110,80" dur="4s" repeatCount="indefinite"/>
+        </circle>
+        <circle r="4" fill="#00F0FF">
+          <animateMotion path="M590,400 L350,250" dur="5s" repeatCount="indefinite"/>
+        </circle>
+      </svg>
+
+      <!-- Pulse ring -->
+      <div class="pulse-ring"></div>
+
+      <!-- Hub node -->
+      <div class="node node-hub">
+        <i class="fa-solid fa-building-columns"></i>
+        <span class="n-title">IT PARK</span>
+        <span class="n-sub">NAVOIY</span>
+      </div>
+
+      <!-- Sensorika -->
+      <div class="node node-sensorika">
+        <i class="fa-solid fa-brain"></i>
+        <span class="n-title">Sensorika</span>
+        <span class="n-sub">AI Solutions</span>
+      </div>
+
+      <!-- Uy Sot -->
+      <div class="node node-uysot">
+        <i class="fa-solid fa-house-laptop"></i>
+        <span class="n-title">Uy Sot</span>
+        <span class="n-sub">PropTech</span>
+      </div>
+
+      <!-- IT Outsourcing -->
+      <div class="node node-out">
+        <i class="fa-solid fa-code"></i>
+        <span class="n-title">IT Outsourcing</span>
+      </div>
+
+      <!-- Mobile Apps -->
+      <div class="node node-mobile">
+        <i class="fa-solid fa-mobile-screen"></i>
+        <span class="n-title">Mobile Apps</span>
+      </div>
+
+    </div>
+  </div>
+
+  <p class="page-num">06 / 12</p>
+
+</div>
+
+</body>
+</html>

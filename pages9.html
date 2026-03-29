@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Implementation Mechanism</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background-color: #05070D;
+  font-family: 'Open Sans', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── NAVBAR ── */
+.navbar {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+}
+.navbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 50px;
+  padding: 8px 12px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.nav-link {
+  display: inline-block;
+  font-family: 'Open Sans', sans-serif;
+  font-size: clamp(13px, 1.1vw, 18px);
+  font-weight: 400;
+  color: #FFFFFF;
+  text-decoration: none;
+  padding: 10px 28px;
+  border-radius: 40px;
+  transition: background 0.2s ease;
+  background: transparent;
+  cursor: pointer;
+}
+.nav-link:hover { background: rgba(255,255,255,0.08); }
+.nav-link-active {
+  position: relative;
+  display: inline-block;
+  font-family: 'Open Sans', sans-serif;
+  font-size: clamp(13px, 1.1vw, 18px);
+  font-weight: 600;
+  color: #FFFFFF;
+  text-decoration: none;
+  padding: 10px 28px;
+  border-radius: 40px;
+  cursor: pointer;
+  background: transparent;
+  z-index: 0;
+}
+.nav-link-active::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 40px;
+  padding: 2px;
+  background: linear-gradient(135deg, #a855f7, #ec4899, #f97316, #eab308);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: -1;
+}
+.nav-link-active:hover { background: rgba(255,255,255,0.06); }
+
+/* ── SLIDE ── */
+.slide {
+  position: relative;
+  width: 100%;
+  max-width: 1920px;
+  aspect-ratio: 16 / 9;
+  background-color: #05070D;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* Animations */
+@keyframes pulse-red    { 0%{box-shadow:0 0 0 0 rgba(255,69,0,0.4)}  70%{box-shadow:0 0 0 8px rgba(255,69,0,0)}   100%{box-shadow:0 0 0 0 rgba(255,69,0,0)} }
+@keyframes pulse-yellow { 0%{box-shadow:0 0 0 0 rgba(255,215,0,0.4)} 70%{box-shadow:0 0 0 8px rgba(255,215,0,0)}  100%{box-shadow:0 0 0 0 rgba(255,215,0,0)} }
+@keyframes pulse-blue   { 0%{box-shadow:0 0 0 0 rgba(0,240,255,0.4)} 70%{box-shadow:0 0 0 8px rgba(0,240,255,0)}  100%{box-shadow:0 0 0 0 rgba(0,240,255,0)} }
+@keyframes pulse-green  { 0%{box-shadow:0 0 0 0 rgba(50,205,50,0.4)} 70%{box-shadow:0 0 0 8px rgba(50,205,50,0)}  100%{box-shadow:0 0 0 0 rgba(50,205,50,0)} }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+/* BG */
+.bg-grad {
+  position: absolute; inset: 0; z-index: 1;
+  background: radial-gradient(ellipse at 50% 50%, rgba(11,60,93,0.3) 0%, #05070D 70%);
+}
+.grid-overlay { position: absolute; inset: 0; z-index: 1; opacity: 0.08; }
+
+/* Header */
+.header {
+  position: absolute;
+  left: 5%; top: 5.5%;
+  width: 90%;
+  z-index: 10;
+}
+.header-label {
+  font-size: clamp(9px, 1.05vw, 20px);
+  color: #00F0FF;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.header h1 {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: clamp(18px, 3.35vw, 64px);
+  color: #FFFFFF;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-top: 0.5%;
+}
+.header h1 span { color: transparent; -webkit-text-stroke: 1px #00F0FF; }
+
+/* Flow SVG layer */
+.flow-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; }
+
+/* Cards row */
+.cards-row {
+  position: absolute;
+  left: 5%; right: 5%;
+  top: 28%; bottom: 18%;
+  z-index: 10;
+  display: flex;
+  align-items: stretch;
+  gap: 2%;
+}
+
+/* Single step card */
+.step-card {
+  flex: 1;
+  position: relative;
+  border-radius: clamp(10px, 1.3vw, 20px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5% 4% 6%;
+  text-align: center;
+  overflow: hidden;
+}
+.step-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 100%; height: 3px;
+  border-radius: 0 0 20px 20px;
+}
+.step-card.red    { background: rgba(255,69,0,0.05);   border: 1px solid rgba(255,69,0,0.3);   animation: float 6s ease-in-out infinite 0s; }
+.step-card.yellow { background: rgba(255,215,0,0.05);  border: 1px solid rgba(255,215,0,0.3);  animation: float 6s ease-in-out infinite 1.5s; }
+.step-card.blue   { background: rgba(0,240,255,0.05);  border: 1px solid rgba(0,240,255,0.3);  animation: float 6s ease-in-out infinite 3s; }
+.step-card.green  { background: rgba(50,205,50,0.05);  border: 1px solid rgba(50,205,50,0.3);  animation: float 6s ease-in-out infinite 4.5s; }
+.step-card.red::after    { background: #FF4500; box-shadow: 0 0 12px #FF4500; }
+.step-card.yellow::after { background: #FFD700; box-shadow: 0 0 12px #FFD700; }
+.step-card.blue::after   { background: #00F0FF; box-shadow: 0 0 12px #00F0FF; }
+.step-card.green::after  { background: #32CD32; box-shadow: 0 0 12px #32CD32; }
+
+/* Ghost step number */
+.step-num {
+  position: absolute;
+  top: 3%; left: 3%;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: clamp(20px, 3.5vw, 64px);
+  color: rgba(255,255,255,0.05);
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Icon circle */
+.icon-circle {
+  width: clamp(40px, 5.2vw, 100px);
+  height: clamp(40px, 5.2vw, 100px);
+  background: rgba(0,0,0,0.3);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6%;
+  flex-shrink: 0;
+}
+.icon-circle i { font-size: clamp(14px, 2.1vw, 40px); }
+.red    .icon-circle { border: 1px solid #FF4500; animation: pulse-red    3s infinite 0s;   }
+.yellow .icon-circle { border: 1px solid #FFD700; animation: pulse-yellow 3s infinite 1.5s; }
+.blue   .icon-circle { border: 1px solid #00F0FF; animation: pulse-blue   3s infinite 3s;   }
+.green  .icon-circle { border: 1px solid #32CD32; animation: pulse-green  3s infinite 4.5s; }
+.red    .icon-circle i { color: #FF4500; }
+.yellow .icon-circle i { color: #FFD700; }
+.blue   .icon-circle i { color: #00F0FF; }
+.green  .icon-circle i { color: #32CD32; }
+
+.card-title {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: clamp(10px, 1.15vw, 22px);
+  color: #FFFFFF;
+  text-transform: uppercase;
+  margin-bottom: 4%;
+}
+.card-desc {
+  font-size: clamp(8px, 0.85vw, 16px);
+  color: #E0E6ED;
+  line-height: 1.6;
+}
+
+/* Bottom KPI row */
+.kpi-row {
+  position: absolute;
+  left: 5%; right: 5%;
+  bottom: 4%;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.kpi-line {
+  position: absolute;
+  left: 5%; right: 5%;
+  bottom: 13%;
+  height: 1px;
+  z-index: 9;
+}
+
+.kpi-item { text-align: center; }
+.kpi-item.left  { text-align: left; }
+.kpi-item.right { text-align: right; }
+.kpi-sub {
+  font-size: clamp(7px, 0.73vw, 14px);
+  color: #8F9BB3;
+  display: block;
+}
+.kpi-val {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: clamp(11px, 1.25vw, 24px);
+  color: #FFFFFF;
+  display: block;
+  margin-top: 2%;
+}
+.kpi-val.gold { color: #FFD700; }
+.kpi-val.cyan { color: #00F0FF; }
+
+.page-num {
+  position: absolute;
+  right: 3%; bottom: 2%;
+  font-size: clamp(8px, 0.85vw, 16px);
+  color: #4A5568;
+  z-index: 10;
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR: Home + Page7(active) + Page8 -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="pages9.html" class="nav-link-active">Page 8</a>
+    <a href="pages10.html" class="nav-link">Page 9</a>
+  </div>
+</nav>
+
+<div class="slide">
+
+  <div class="bg-grad"></div>
+
+  <svg class="grid-overlay" viewBox="0 0 1920 1080"
+       preserveAspectRatio="xMidYMid slice" fill="none"
+       xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+        <path d="M40 0L0 0 0 40" fill="none" stroke="#00F0FF" stroke-width="0.5" opacity="0.1"/>
+      </pattern>
+    </defs>
+    <rect width="1920" height="1080" fill="url(#grid)"/>
+  </svg>
+
+  <!-- Flow arrows + animated particles -->
+  <svg class="flow-svg" viewBox="0 0 1920 1080"
+       preserveAspectRatio="xMidYMid meet" fill="none"
+       xmlns="http://www.w3.org/2000/svg">
+    <!-- Step 1→2 -->
+    <path d="M450 540 L580 540" stroke="#FFFFFF" stroke-dasharray="5 5" stroke-opacity="0.2" stroke-width="2"/>
+    <circle r="4" fill="#FF4500">
+      <animateMotion path="M450,540 L580,540" dur="2s" repeatCount="indefinite"/>
+    </circle>
+    <!-- Step 2→3 -->
+    <path d="M880 540 L1010 540" stroke="#FFFFFF" stroke-dasharray="5 5" stroke-opacity="0.2" stroke-width="2"/>
+    <circle r="4" fill="#FFD700">
+      <animateMotion path="M880,540 L1010,540" dur="2s" repeatCount="indefinite"/>
+    </circle>
+    <!-- Step 3→4 -->
+    <path d="M1310 540 L1440 540" stroke="#FFFFFF" stroke-dasharray="5 5" stroke-opacity="0.2" stroke-width="2"/>
+    <circle r="4" fill="#00F0FF">
+      <animateMotion path="M1310,540 L1440,540" dur="2s" repeatCount="indefinite"/>
+    </circle>
+    <!-- KPI divider line -->
+    <defs>
+      <linearGradient id="kpi-line" x1="0%" x2="100%">
+        <stop offset="0%"   stop-color="#00F0FF" stop-opacity="0"/>
+        <stop offset="50%"  stop-color="#00F0FF" stop-opacity="1"/>
+        <stop offset="100%" stop-color="#00F0FF" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <rect x="150" y="820" width="1590" height="1" fill="url(#kpi-line)"/>
+  </svg>
+
+  <!-- Header -->
+  <div class="header">
+    <p class="header-label">СТРАТЕГИК ЁНДАШУВ</p>
+    <h1>СИ ЖОРИЙ ЭТИШ <span>МЕХАНИЗМИ</span></h1>
+  </div>
+
+  <!-- Cards -->
+  <div class="cards-row">
+
+    <!-- Step 1: Red -->
+    <div class="step-card red">
+      <span class="step-num">01</span>
+      <div class="icon-circle">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <p class="card-title">МУАММОНИ АНИҚЛАШ</p>
+      <p class="card-desc">Мавжуд жараёнлардаги камчиликлар ва самарасиз нуқталарни тизимли ўрганиш.</p>
+    </div>
+
+    <!-- Step 2: Yellow -->
+    <div class="step-card yellow">
+      <span class="step-num">02</span>
+      <div class="icon-circle">
+        <i class="fa-solid fa-magnifying-glass-chart"></i>
+      </div>
+      <p class="card-title">МАЪЛУМОТЛАР ТАҲЛИЛИ</p>
+      <p class="card-desc">Big Data асосида маълумотларни йиғиш, тозалаш ва чуқур таҳлил қилиш.</p>
+    </div>
+
+    <!-- Step 3: Blue -->
+    <div class="step-card blue">
+      <span class="step-num">03</span>
+      <div class="icon-circle">
+        <i class="fa-solid fa-microchip"></i>
+      </div>
+      <p class="card-title">СИ ЕЧИМИНИ ЯРАТИШ</p>
+      <p class="card-desc">Махсус алгоритмлар ва нейрон тармоқлар ёрдамида рақамли ечимларни ишлаб чиқиш.</p>
+    </div>
+
+    <!-- Step 4: Green -->
+    <div class="step-card green">
+      <span class="step-num">04</span>
+      <div class="icon-circle">
+        <i class="fa-solid fa-rocket"></i>
+      </div>
+      <p class="card-title">АМАЛИЁТГА ЖОРИЙ ЭТИШ</p>
+      <p class="card-desc">Тизимни ишга тушириш, интеграция қилиш ва самарадорликни мониторинг қилиш.</p>
+    </div>
+
+  </div>
+
+  <!-- KPI row -->
+  <div class="kpi-row">
+    <div class="kpi-item left">
+      <span class="kpi-sub">БАЖАРИЛИШ МУДДАТИ</span>
+      <span class="kpi-val">3-6 Ой</span>
+    </div>
+    <div class="kpi-item">
+      <span class="kpi-sub">САМАРАДОРЛИК</span>
+      <span class="kpi-val gold">+30% Ўсиш</span>
+    </div>
+    <div class="kpi-item right">
+      <span class="kpi-sub">КАМРОВ</span>
+      <span class="kpi-val cyan">100% Рақамли</span>
+    </div>
+  </div>
+
+  <p class="page-num">09 / 12</p>
+
+</div>
+
+</body>
+</html>

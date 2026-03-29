@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Navoi AI Title Slide</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet"/>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background-color: #05070D;
+  font-family: 'Open Sans', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── NAVBAR ── */
+.navbar {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: auto;
+  z-index: 1000;
+}
+
+.navbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 50px;
+  padding: 8px 12px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.nav-link {
+  display: inline-block;
+  font-family: 'Open Sans', sans-serif;
+  font-size: clamp(13px, 1.1vw, 18px);
+  font-weight: 400;
+  color: #FFFFFF;
+  text-decoration: none;
+  padding: 10px 28px;
+  border-radius: 40px;
+  transition: background 0.2s ease;
+  background: transparent;
+  cursor: pointer;
+}
+
+.nav-link:hover {
+  background: rgba(255,255,255,0.08);
+}
+
+/* Active link — gradient border */
+.nav-link-active {
+  position: relative;
+  display: inline-block;
+  font-family: 'Open Sans', sans-serif;
+  font-size: clamp(13px, 1.1vw, 18px);
+  font-weight: 600;
+  color: #FFFFFF;
+  text-decoration: none;
+  padding: 10px 28px;
+  border-radius: 40px;
+  cursor: pointer;
+  background: transparent;
+  z-index: 0;
+}
+
+.nav-link-active::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 40px;
+  padding: 2px;
+  background: linear-gradient(135deg, #a855f7, #ec4899, #f97316, #eab308);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: -1;
+}
+
+.nav-link-active:hover {
+  background: rgba(255,255,255,0.06);
+}
+
+/* ── SLIDE ── */
+.slide {
+  position: relative;
+  width: 100%;
+  max-width: 1920px;
+  aspect-ratio: 16 / 9;
+  background-color: #05070D;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+.glow-tl {
+  position: absolute; left: -15%; top: -20%;
+  width: 55%; height: 100%;
+  background: radial-gradient(circle, rgba(11,60,93,0.55) 0%, transparent 70%);
+  z-index: 1;
+}
+
+.glow-br {
+  position: absolute; right: -10%; bottom: -20%;
+  width: 55%; height: 100%;
+  background: radial-gradient(circle, rgba(0,102,204,0.35) 0%, transparent 70%);
+  z-index: 1;
+}
+
+.grid-overlay {
+  position: absolute; inset: 0; z-index: 2;
+}
+
+.particle-gold {
+  position: absolute; left: 10%; top: 28%;
+  width: 1%; height: 1.8%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,215,0,0.7), transparent 70%);
+  animation: float 6s ease-in-out infinite; z-index: 3;
+}
+
+.particle-cyan {
+  position: absolute; right: 5%; top: 18%;
+  width: 1.5%; height: 2.5%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,240,255,0.6), transparent 70%);
+  animation: float 8s ease-in-out infinite reverse; z-index: 3;
+}
+
+.particle-cyan2 {
+  position: absolute; left: 80%; top: 65%;
+  width: 0.8%; height: 1.4%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,240,255,0.5), transparent 70%);
+  animation: float 7s ease-in-out infinite; z-index: 3;
+}
+
+.content {
+  position: absolute; inset: 0; z-index: 10;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 4% 8%; text-align: center;
+}
+
+.top-label {
+  font-family: 'Open Sans', sans-serif;
+  font-size: clamp(10px, 1.2vw, 22px);
+  color: #8F9BB3; letter-spacing: 0.25em;
+  text-transform: uppercase; margin-bottom: 2.5%;
+}
+
+.main-title {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: clamp(22px, 5vw, 96px);
+  line-height: 1.1; color: #FFFFFF;
+  text-transform: uppercase;
+}
+
+.title-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px #00F0FF;
+  display: block;
+}
+
+.divider {
+  width: 10%; height: 3px;
+  background: #00F0FF; border-radius: 2px;
+  margin: 3% auto;
+  animation: pulse 3s ease-in-out infinite;
+}
+
+.subtitle {
+  font-family: 'Open Sans', sans-serif;
+  font-size: clamp(12px, 1.7vw, 32px);
+  color: #FFFFFF; font-weight: 300;
+}
+.subtitle span { color: #FFD700; font-weight: 600; }
+
+.footer-bar {
+  position: absolute;
+  left: 8%; right: 8%; bottom: 5%;
+  height: 9%;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex; align-items: center;
+  justify-content: space-between;
+  padding: 0 3%; z-index: 10;
+}
+
+.footer-left p:first-child {
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(8px, 0.9vw, 18px);
+  color: #8F9BB3; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.footer-left p:last-child {
+  font-size: clamp(7px, 0.7vw, 14px); color: #586885;
+}
+.footer-right {
+  font-size: clamp(8px, 0.8vw, 16px); color: #00F0FF;
+  letter-spacing: 0.1em; font-family: 'Open Sans', sans-serif;
+}
+
+.corner-tl { position: absolute; left: 2.5%; top: 4%; width: 5%; z-index: 10; }
+.corner-br { position: absolute; right: 2.5%; bottom: 4%; width: 5%; z-index: 10; }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="nav-link-active">Home</a>
+    <a href="pagesTwo.html" class="nav-link">Page 1</a>
+    <a href="pages3.html" class="nav-link">Page 2</a>
+    <a href="pages4.html" class="nav-link">Page 3</a>
+    <a href="pages5.html" class="nav-link">Page 4</a>
+    <a href="pages6.html" class="nav-link">Page 5</a>
+    <a href="pages7.html" class="nav-link">Page 6</a>
+  </div>
+</nav>
+
+<!-- SLIDE -->
+<div class="slide">
+
+  <div class="glow-tl"></div>
+  <div class="glow-br"></div>
+
+  <svg class="grid-overlay" viewBox="0 0 1920 1080"
+       preserveAspectRatio="xMidYMid slice" fill="none"
+       xmlns="http://www.w3.org/2000/svg">
+    <circle cx="200" cy="200" r="3" fill="#00F0FF" opacity="0.5"/>
+    <circle cx="400" cy="150" r="4" fill="#00F0FF" opacity="0.35"/>
+    <circle cx="300" cy="300" r="3" fill="#00F0FF" opacity="0.45"/>
+    <circle cx="600" cy="100" r="2" fill="#00F0FF" opacity="0.3"/>
+    <circle cx="150" cy="500" r="2.5" fill="#00F0FF" opacity="0.3"/>
+    <circle cx="1700" cy="800" r="3" fill="#00F0FF" opacity="0.5"/>
+    <circle cx="1600" cy="900" r="4" fill="#00F0FF" opacity="0.35"/>
+    <circle cx="1800" cy="700" r="3" fill="#00F0FF" opacity="0.45"/>
+    <circle cx="1850" cy="950" r="2" fill="#00F0FF" opacity="0.3"/>
+    <circle cx="1500" cy="980" r="2.5" fill="#00F0FF" opacity="0.3"/>
+    <path d="M200 200 L400 150 M200 200 L300 300 M400 150 L600 100"
+          stroke="#00F0FF" stroke-opacity="0.15" stroke-width="1"/>
+    <path d="M1700 800 L1600 900 M1700 800 L1800 700 M1600 900 L1500 980"
+          stroke="#00F0FF" stroke-opacity="0.15" stroke-width="1"/>
+    <path d="M0 200 H1920" stroke="#00F0FF" stroke-dasharray="10 10" stroke-opacity="0.04" stroke-width="1"/>
+    <path d="M0 540 H1920" stroke="#00F0FF" stroke-dasharray="10 10" stroke-opacity="0.04" stroke-width="1"/>
+    <path d="M0 880 H1920" stroke="#00F0FF" stroke-dasharray="10 10" stroke-opacity="0.04" stroke-width="1"/>
+    <path d="M480 0 V1080"  stroke="#00F0FF" stroke-dasharray="10 10" stroke-opacity="0.04" stroke-width="1"/>
+    <path d="M960 0 V1080"  stroke="#00F0FF" stroke-dasharray="10 10" stroke-opacity="0.04" stroke-width="1"/>
+    <path d="M1440 0 V1080" stroke="#00F0FF" stroke-dasharray="10 10" stroke-opacity="0.04" stroke-width="1"/>
+  </svg>
+
+  <div class="particle-gold"></div>
+  <div class="particle-cyan"></div>
+  <div class="particle-cyan2"></div>
+
+  <div class="content">
+    <p class="top-label">Навоийская область &bull; Hokimiyat Level</p>
+    <h1 class="main-title">
+      Сунъий интеллект<br/>
+      <span class="title-outline">ва рақамли</span><br/>
+      трансформация
+    </h1>
+    <div class="divider"></div>
+    <p class="subtitle">
+      Итоги и прогресс <span>2026</span> &bull; Executive Briefing
+    </p>
+  </div>
+
+  <div class="footer-bar">
+    <div class="footer-left">
+      <p>NAVOI REGIONAL GOVERNMENT</p>
+      <p>Department of Digital Development</p>
+    </div>
+    <div class="footer-right">CONFIDENTIAL // 2026</div>
+  </div>
+
+  <svg class="corner-tl" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 25 V0 H25" stroke="#00F0FF" stroke-width="2.5"/>
+  </svg>
+  <svg class="corner-br" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M100 75 V100 H75" stroke="#FFD700" stroke-width="2.5"/>
+  </svg>
+
+</div>
+
+</body>
+</html>
